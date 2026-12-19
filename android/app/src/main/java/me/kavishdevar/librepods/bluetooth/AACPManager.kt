@@ -324,12 +324,14 @@ class AACPManager {
     }
 
     fun sendControlCommand(identifier: Byte, value: Boolean): Boolean {
-        val controlPacket = createControlCommandPacket(
-            identifier, if (value) byteArrayOf(0x01) else byteArrayOf(0x02)
-        )
+        // Use 0x01 for enabled and 0x00 for disabled to match how AirPods report
+        // their status back. Using 0x02 for disabled caused volume control issues
+        // because the AirPods interpreted it as a different mode.
+        val byteValue = if (value) byteArrayOf(0x01) else byteArrayOf(0x00)
+        val controlPacket = createControlCommandPacket(identifier, byteValue)
         setControlCommandStatusValue(
             ControlCommandIdentifiers.fromByte(identifier) ?: return false,
-            if (value) byteArrayOf(0x01) else byteArrayOf(0x02)
+            byteValue
         )
         return sendDataPacket(controlPacket)
     }
