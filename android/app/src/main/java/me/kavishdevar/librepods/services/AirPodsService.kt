@@ -905,7 +905,9 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
             }
 
             override fun onConversationAwarenessReceived(conversationAwareness: ByteArray) {
+                Log.d("AirPodsService", "DIAGNOSTIC: onConversationAwarenessReceived - raw bytes: ${conversationAwareness.joinToString(" ") { "%02X".format(it) }}")
                 conversationAwarenessNotification.setData(conversationAwareness)
+                Log.d("AirPodsService", "DIAGNOSTIC: onConversationAwarenessReceived - status: ${conversationAwarenessNotification.status}")
                 sendBroadcast(Intent(AirPodsNotifications.CA_DATA).apply {
                     putExtra("data", conversationAwarenessNotification.status)
                 }.apply {
@@ -913,8 +915,10 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                 })
 
                 if (conversationAwarenessNotification.status == 1.toByte() || conversationAwarenessNotification.status == 2.toByte()) {
+                    Log.d("AirPodsService", "DIAGNOSTIC: Calling MediaController.startSpeaking()")
                     MediaController.startSpeaking()
                 } else if (conversationAwarenessNotification.status == 6.toByte() ||conversationAwarenessNotification.status == 8.toByte() || conversationAwarenessNotification.status == 9.toByte()) {
+                    Log.d("AirPodsService", "DIAGNOSTIC: Calling MediaController.stopSpeaking()")
                     MediaController.stopSpeaking()
                 }
 
@@ -925,8 +929,11 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
             }
 
             override fun onControlCommandReceived(controlCommand: ByteArray) {
+                Log.d("AirPodsService", "DIAGNOSTIC: onControlCommandReceived - raw bytes: ${controlCommand.joinToString(" ") { "%02X".format(it) }}")
                 val command = AACPManager.ControlCommand.fromByteArray(controlCommand)
+                Log.d("AirPodsService", "DIAGNOSTIC: onControlCommandReceived - identifier=0x${command.identifier.toString(16)} value=${command.value.joinToString(" ") { "%02X".format(it) }}")
                 if (command.identifier == AACPManager.Companion.ControlCommandIdentifiers.LISTENING_MODE.value) {
+                    Log.d("AirPodsService", "DIAGNOSTIC: LISTENING_MODE received - updating ANC status")
                     ancNotification.setStatus(byteArrayOf(command.value.takeIf { it.isNotEmpty() }
                         ?.get(0) ?: 0x00.toByte()))
                     sendANCBroadcast()

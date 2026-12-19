@@ -218,7 +218,10 @@ class AACPManager {
         if (existingStatus?.value.contentEquals(value)) {
             controlCommandStatusList.remove(existingStatus)
         }
+        val listenerCount = controlCommandListeners[identifier]?.size ?: 0
+        Log.d(TAG, "DIAGNOSTIC: setControlCommandStatusValue identifier=${identifier.name} value=${value.joinToString(" ") { "%02X".format(it) }} listenerCount=$listenerCount")
         controlCommandListeners[identifier]?.forEach { listener ->
+            Log.d(TAG, "DIAGNOSTIC: Notifying listener ${listener.javaClass.simpleName} for ${identifier.name}")
             listener.onControlCommandReceived(ControlCommand(identifier.value, value))
         }
         controlCommandStatusList.add(ControlCommandStatus(identifier, value))
@@ -308,6 +311,8 @@ class AACPManager {
 
     fun sendControlCommand(identifier: Byte, value: ByteArray): Boolean {
         val controlPacket = createControlCommandPacket(identifier, value)
+        Log.d(TAG, "DIAGNOSTIC: sendControlCommand identifier=0x${identifier.toString(16)} value=${value.joinToString(" ") { "%02X".format(it) }}")
+        Log.d(TAG, "DIAGNOSTIC: Full packet bytes: ${controlPacket.joinToString(" ") { "%02X".format(it) }}")
         setControlCommandStatusValue(
             ControlCommandIdentifiers.fromByte(identifier) ?: return false, value
         )
@@ -633,11 +638,7 @@ class AACPManager {
 
     fun createSetFeatureFlagsPacket(): ByteArray {
         val opcode = byteArrayOf(Opcodes.SET_FEATURE_FLAGS, 0x00)
-        // 0xF7 = 1111 0111: Enable bit 5 (0x20) for AVRCP volume support while keeping
-        // bit 3 (0x08) disabled to prevent adaptive volume "random jumps".
-        // Previously 0xD7 (1101 0111) disabled both bits, which broke AVRCP absolute
-        // volume control causing the volume rocker to only toggle between full/muted.
-        val data = byteArrayOf(0xF7.toByte(), 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00)
+        val data = byteArrayOf(0xD7.toByte(), 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00)
         return opcode + data
     }
 

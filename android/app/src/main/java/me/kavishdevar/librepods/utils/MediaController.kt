@@ -346,7 +346,8 @@ object MediaController {
     }
 
     private fun smoothVolumeTransition(fromVolume: Int, toVolume: Int) {
-        Log.d("MediaController", "Smooth volume transition from $fromVolume to $toVolume")
+        Log.d("MediaController", "DIAGNOSTIC-VOLUME: smoothVolumeTransition from $fromVolume to $toVolume (stacktrace follows)")
+        Log.d("MediaController", "DIAGNOSTIC-VOLUME: Caller stacktrace: ${Thread.currentThread().stackTrace.take(10).joinToString("\n")}")
         
         // Cancel any ongoing volume transition to prevent stale loops from
         // interfering with new transitions or user volume changes
@@ -360,10 +361,12 @@ object MediaController {
             override fun run() {
                 if (currentVolume != toVolume) {
                     currentVolume += step
+                    Log.d("MediaController", "DIAGNOSTIC-VOLUME: setStreamVolume to $currentVolume")
                     audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, currentVolume, 0)
                     handler.postDelayed(this, delay)
                 } else {
                     currentVolumeTransition = null
+                    Log.d("MediaController", "DIAGNOSTIC-VOLUME: Volume transition complete")
                 }
             }
         }
