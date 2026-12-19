@@ -381,11 +381,8 @@ class AirPodsViewModel(
     fun setControlCommandBoolean(
         identifier: ControlCommandIdentifiers, enabled: Boolean
     ) {
-        // Use 0x01 for enabled and 0x00 for disabled to match how AirPods report
-        // their status back. Using 0x02 for disabled caused volume control issues
-        // because the AirPods interpreted it as a different mode.
         setControlCommandValue(
-            identifier, if (enabled) byteArrayOf(0x01) else byteArrayOf(0x00)
+            identifier, if (enabled) byteArrayOf(0x01) else byteArrayOf(0x02)
         )
     }
 
