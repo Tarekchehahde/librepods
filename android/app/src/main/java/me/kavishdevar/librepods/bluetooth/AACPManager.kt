@@ -218,7 +218,10 @@ class AACPManager {
         if (existingStatus?.value.contentEquals(value)) {
             controlCommandStatusList.remove(existingStatus)
         }
+        val listenerCount = controlCommandListeners[identifier]?.size ?: 0
+        Log.d(TAG, "DIAGNOSTIC: setControlCommandStatusValue identifier=${identifier.name} value=${value.joinToString(" ") { "%02X".format(it) }} listenerCount=$listenerCount")
         controlCommandListeners[identifier]?.forEach { listener ->
+            Log.d(TAG, "DIAGNOSTIC: Notifying listener ${listener.javaClass.simpleName} for ${identifier.name}")
             listener.onControlCommandReceived(ControlCommand(identifier.value, value))
         }
         controlCommandStatusList.add(ControlCommandStatus(identifier, value))
@@ -308,6 +311,8 @@ class AACPManager {
 
     fun sendControlCommand(identifier: Byte, value: ByteArray): Boolean {
         val controlPacket = createControlCommandPacket(identifier, value)
+        Log.d(TAG, "DIAGNOSTIC: sendControlCommand identifier=0x${identifier.toString(16)} value=${value.joinToString(" ") { "%02X".format(it) }}")
+        Log.d(TAG, "DIAGNOSTIC: Full packet bytes: ${controlPacket.joinToString(" ") { "%02X".format(it) }}")
         setControlCommandStatusValue(
             ControlCommandIdentifiers.fromByte(identifier) ?: return false, value
         )

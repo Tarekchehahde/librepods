@@ -370,6 +370,7 @@ class AirPodsViewModel(
     fun setControlCommandValue(
         identifier: ControlCommandIdentifiers, value: ByteArray
     ) {
+        android.util.Log.d("AirPodsViewModel", "DIAGNOSTIC: setControlCommandValue identifier=${identifier.name} value=${value.joinToString(" ") { "%02X".format(it) }}")
         if (!isDemoMode) controlRepo.setValue(identifier, value)
         _uiState.update {
             it.copy(
