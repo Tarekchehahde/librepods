@@ -633,7 +633,11 @@ class AACPManager {
 
     fun createSetFeatureFlagsPacket(): ByteArray {
         val opcode = byteArrayOf(Opcodes.SET_FEATURE_FLAGS, 0x00)
-        val data = byteArrayOf(0xD7.toByte(), 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00)
+        // 0xF7 = 1111 0111: Enable bit 5 (0x20) for AVRCP volume support while keeping
+        // bit 3 (0x08) disabled to prevent adaptive volume "random jumps".
+        // Previously 0xD7 (1101 0111) disabled both bits, which broke AVRCP absolute
+        // volume control causing the volume rocker to only toggle between full/muted.
+        val data = byteArrayOf(0xF7.toByte(), 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00)
         return opcode + data
     }
 
